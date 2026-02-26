@@ -193,8 +193,10 @@ defmodule ClaudeCode do
     {:ok, session} = start_link(opts)
 
     try do
+      stream_opts = Keyword.take(opts, [:stream_timeout, :timeout, :filter])
+
       session
-      |> stream(prompt, opts)
+      |> stream(prompt, stream_opts)
       |> collect_result()
     after
       stop(session)

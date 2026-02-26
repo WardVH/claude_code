@@ -505,6 +505,8 @@ defmodule ClaudeCode.Adapter.Local do
     case Parser.parse_message(json) do
       {:ok, :rate_limit_event} ->
         Logger.debug("[Adapter.Local] Received rate_limit_event (informational, no action needed)")
+        # Forward as keepalive to reset stream timeout for waiting subscribers
+        Adapter.notify_message(state.session, state.current_request, :rate_limit_event)
         state
 
       {:ok, message} ->

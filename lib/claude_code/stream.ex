@@ -15,6 +15,8 @@ defmodule ClaudeCode.Stream do
       |> Stream.run()
   """
 
+  require Logger
+
   alias ClaudeCode.Content
   alias ClaudeCode.Message
   alias ClaudeCode.Message.PartialAssistantMessage
@@ -558,6 +560,11 @@ defmodule ClaudeCode.Stream do
   defp next_message(state) do
     # Use receive_next to get messages from the session (pull-based)
     case GenServer.call(state.session, {:receive_next, state.request_ref}, state.timeout) do
+      {:message, :rate_limit_event} ->
+        # Keepalive from adapter during rate limiting — skip and wait for next message
+        Logger.debug("[Stream] Rate limit keepalive received, resetting timeout")
+        next_message(state)
+
       {:message, message} ->
         if should_emit?(message, state.filter) do
           case message do

@@ -194,7 +194,7 @@ defmodule ClaudeCode do
 
     try do
       session
-      |> stream(prompt)
+      |> stream(prompt, opts)
       |> collect_result()
     after
       stop(session)
